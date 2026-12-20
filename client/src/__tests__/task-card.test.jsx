@@ -18,7 +18,7 @@ const renderCard = (overrides = {}) =>
 describe('TaskCard — due date and priority', () => {
   it('renders a due date chip for a valid date', () => {
     renderCard({ dueDate: '2099-08-30T00:00:00.000Z' })
-    expect(screen.getByText('Aug 30')).toBeInTheDocument()
+    expect(screen.getByText('Aug 30, 2099')).toBeInTheDocument()
   })
 
   it('renders no chip for missing or invalid dates', () => {
@@ -31,7 +31,7 @@ describe('TaskCard — due date and priority', () => {
 
   it('marks overdue dates with danger styling and an accessible label', () => {
     renderCard({ dueDate: '2000-01-01T00:00:00.000Z' })
-    expect(screen.getByText('Jan 1')).toBeInTheDocument()
+    expect(screen.getByText('Jan 1, 2000')).toBeInTheDocument()
     expect(screen.getByText(/overdue/i)).toBeInTheDocument()
   })
 

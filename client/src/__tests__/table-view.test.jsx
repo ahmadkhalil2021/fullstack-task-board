@@ -158,6 +158,14 @@ describe('TableView — sorting', () => {
     expect(screen.getByRole('columnheader', { name: /Due date/ })).toBeInTheDocument()
   })
 
+  it('shows the year with due dates', () => {
+    renderTable(vi.fn(), {
+      ...baseBoard,
+      tasks: [makeTask({ _id: 't1', name: 'Alpha', dueDate: '2026-10-01T00:00:00.000Z' })],
+    })
+    expect(screen.getByText('Oct 1, 2026')).toBeInTheDocument()
+  })
+
   it('sorts by priority rank', () => {
     renderTable(vi.fn(), {
       ...baseBoard,

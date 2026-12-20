@@ -18,7 +18,7 @@ describe('dueDate helpers', () => {
   })
 
   it('formats valid dates and ignores invalid ones', () => {
-    expect(formatDueDate('2026-08-30T00:00:00.000Z')).toBe('Aug 30')
+    expect(formatDueDate('2026-08-30T00:00:00.000Z')).toBe('Aug 30, 2026')
     expect(formatDueDate(null)).toBeNull()
     expect(formatDueDate('nope')).toBeNull()
   })

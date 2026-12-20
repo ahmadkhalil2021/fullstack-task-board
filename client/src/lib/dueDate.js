@@ -5,6 +5,7 @@
 const dateFormatter = new Intl.DateTimeFormat('en-US', {
   month: 'short',
   day: 'numeric',
+  year: 'numeric',
   timeZone: 'UTC',
 })
 
@@ -31,7 +32,7 @@ export const toDateKey = (iso) => {
   return `${year}-${month}-${day}`
 }
 
-// `Aug 30` for a valid date, null for empty/invalid values.
+// `Aug 30, 2026` for a valid date, null for empty/invalid values.
 export const formatDueDate = (iso) => {
   if (!iso) return null
   const date = new Date(iso)
