@@ -1,15 +1,14 @@
 // __tests__/home-page.test.jsx — Tests for the board directory.
 
 import { describe, it, expect, beforeEach, vi } from 'vitest'
-import { render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router-dom'
 import HomePage from '../pages/HomePage.jsx'
 import { useBoardStore } from '../store/useBoardStore.js'
 
-const { navigateMock, confirmMock } = vi.hoisted(() => ({
+const { navigateMock } = vi.hoisted(() => ({
   navigateMock: vi.fn(),
-  confirmMock: vi.fn(),
 }))
 vi.mock('react-router-dom', async (importOriginal) => {
   const actual = await importOriginal()
@@ -39,8 +38,6 @@ const renderHome = () => {
 
 beforeEach(() => {
   vi.clearAllMocks()
-  window.confirm = confirmMock
-  confirmMock.mockReturnValue(true)
   useBoardStore.setState({
     board: null,
     boards: [],
@@ -108,7 +105,70 @@ describe('HomePage', () => {
     deleteBoard.mockResolvedValue({ message: 'Board deleted' })
     renderHome()
     await user.click(await screen.findByRole('button', { name: 'Delete Project Alpha' }))
-    expect(confirmMock).toHaveBeenCalled()
+    expect(screen.getByRole('alertdialog', { name: 'Delete Project Alpha?' })).toHaveTextContent(
+      'This also deletes all tasks and activity history on this board.'
+    )
+    await user.click(screen.getByRole('button', { name: 'Delete board' }))
     await waitFor(() => expect(deleteBoard).toHaveBeenCalledWith('board-1'))
+  })
+
+  it('cancels deletion and restores focus to the trigger', async () => {
+    const user = userEvent.setup()
+    const { fetchBoards, deleteBoard } = await import('../lib/api.js')
+    fetchBoards.mockResolvedValue([
+      { _id: 'board-1', name: 'Project Alpha', description: '', taskCount: 1 },
+    ])
+    renderHome()
+    const trigger = await screen.findByRole('button', { name: 'Delete Project Alpha' })
+    await user.click(trigger)
+
+    expect(screen.getByRole('button', { name: 'Cancel' })).toHaveFocus()
+    await user.click(screen.getByRole('button', { name: 'Cancel' }))
+
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+    expect(trigger).toHaveFocus()
+    expect(deleteBoard).not.toHaveBeenCalled()
+  })
+
+  it('closes on Escape or backdrop click without deleting', async () => {
+    const user = userEvent.setup()
+    const { fetchBoards, deleteBoard } = await import('../lib/api.js')
+    fetchBoards.mockResolvedValue([
+      { _id: 'board-1', name: 'Project Alpha', description: '', taskCount: 1 },
+    ])
+    renderHome()
+    const trigger = await screen.findByRole('button', { name: 'Delete Project Alpha' })
+
+    await user.click(trigger)
+    expect(screen.getByTestId('board-directory-content')).toHaveAttribute('inert')
+    await user.keyboard('{Escape}')
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+    expect(trigger).toHaveFocus()
+
+    await user.click(trigger)
+    document.body.setAttribute('tabindex', '-1')
+    document.body.focus()
+    fireEvent.keyDown(document, { key: 'Tab' })
+    expect(screen.getByRole('button', { name: 'Cancel' })).toHaveFocus()
+    document.body.removeAttribute('tabindex')
+    await user.click(screen.getByTestId('delete-board-backdrop'))
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+    expect(trigger).toHaveFocus()
+    expect(deleteBoard).not.toHaveBeenCalled()
+  })
+
+  it('keeps the board and shows an error when deletion fails', async () => {
+    const user = userEvent.setup()
+    const { fetchBoards, deleteBoard } = await import('../lib/api.js')
+    fetchBoards.mockResolvedValue([
+      { _id: 'board-1', name: 'Project Alpha', description: '', taskCount: 1 },
+    ])
+    deleteBoard.mockRejectedValue(new Error('Delete failed'))
+    renderHome()
+    await user.click(await screen.findByRole('button', { name: 'Delete Project Alpha' }))
+    await user.click(screen.getByRole('button', { name: 'Delete board' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Delete failed')
+    expect(screen.getByRole('heading', { name: 'Project Alpha' })).toBeInTheDocument()
   })
 })
