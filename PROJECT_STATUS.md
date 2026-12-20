@@ -1,7 +1,7 @@
 # fullstack-task-board — Projekt-Status (Session-Handoff)
 
-> **Stand: 2026-09-12.** Lint: ⚠ 1 pre-existing warning, Tests: 121/121 passing, Build: not run.  
-> Branch: `main`, Arbeitsverzeichnis clean. Dev-Server läuft in `screen`-Session.
+> **Stand: 2026-12-20.** Lint: Exit 0 ohne Warnungen. Build: Exit 0. Tests: 275/275 bestanden.
+> `main` enthält PR #35. Der lokale Mehr-Board-Commit `9fc84b2` ist noch nicht gemergt.
 
 ## Was in DIESER Session dazugekommen ist
 
@@ -32,38 +32,38 @@ In chronologischer Reihenfolge (Issues 1 → 21):
 
 ```
 $ npm run test --workspace=client
- Test Files  9 passed (9)
-      Tests  71 passed (71)
+ Test Files  20 passed (20)
+      Tests  214 passed (214)
 
 $ npm run test --workspace=server
-ℹ tests 50
-ℹ pass 50
+ℹ tests 61
+ℹ pass 61
 ℹ fail 0
 
 $ npm run lint --workspace=client
-src/components/TaskCard.jsx:24:24: warning eslint(no-unused-vars): Parameter 'e' is declared but never used. (PRE-EXISTING)
+exit code: 0, no warnings
+
+$ npm run build
+exit code: 0
 ```
 
-## Bekannte offene Punkte
+## Offene Aufgaben
 
-| # | Ticket | Status |
-|---|--------|--------|
-| 1 | **Issue #23 — StatusManager & ActivityFeed UI polish** wurde implementiert (`9d110f8`) und danach revertet (`a6e6f93`). Aktuell sind beide Komponenten wieder unpoliert. | **offen** |
-| 2 | **Issue #24 — Design tokens** existiert als Remote-Branch `origin/feature/issue-24-design-tokens`. | offen |
-| 3 | **Issue #11 — Deploy to Vercel** (geplant für das Ende des Projekts). | offen |
-| 4 | **Pre-existing lint warning**: `client/src/components/TaskCard.jsx:24` ungenutzter Parameter `e`. | offen |
-| 5 | **API error normalisierung**: Netzwerkfehler zeigen rohe `TypeError: Failed to fetch` statt eines `NETWORK_ERROR`-Codes. | offen |
-| 6 | **`__mocks__/api.js` extraction**: `vi.mock('../lib/api.js', ...)` ist in mehreren Testdateien dupliziert. | offen |
-| 7 | **`docs/route-design.md` drift**: Behauptet, `BoardPage` fetcht immer — tatsächlich skipped es den Fetch, wenn der Store das Board bereits hat. | offen |
+| Aufgabe | Status |
+|---------|--------|
+| Mehr-Board-Änderungen aus lokalem Commit `9fc84b2` prüfen und in einem eigenen Issue/PR einreichen | Lokal; noch nicht in `main` |
+| API-Netzwerkfehler vereinheitlichen; vor Umsetzung eigenes Issue und PR anlegen | Offen |
+| Doppelte API-Mocks in den Client-Tests zusammenführen; vor Umsetzung eigenes Issue und PR anlegen | Offen |
+| [Issue #11: Vercel-Deployment vorbereiten](https://github.com/ahmadkhalil2021/fullstack-task-board/issues/11) | Offen, im Backlog; letzter Projektschritt |
 
 ## Was als Nächstes ansteht (priorisiert)
 
 | Prio | Task | Aufwand |
 |------|------|---------|
-| 1 | **Issue #23 neu anwenden** (`git revert a6e6f93` oder manuelle Re-Implementierung des UI-Polishs) | Small |
-| 2 | **Issue #24 design tokens** reviewen / fortsetzen | Small-Medium |
-| 3 | **Offene Pedantik-Tickets** erledigen (Lint-Warning, Mock-Extraction, Error-Normalisierung, Doc-Drift) | Small |
-| 4 | **Issue #11 — Vercel-Deployment** vorbereiten | Medium |
+| 1 | Mehr-Board-Commit prüfen; eigenen Issue und PR anlegen, danach Board-Erstellen, Öffnen und Löschen im Browser prüfen | Small |
+| 2 | API-Netzwerkfehler vereinheitlichen; Issue und PR vor Umsetzung anlegen | Small |
+| 3 | Doppelte API-Mocks zusammenführen; Issue und PR vor Umsetzung anlegen | Small |
+| 4 | Issue #11: Vercel-Deployment planen; vor Umsetzung einen eigenen PR anlegen. Als letzter Projektschritt. | Medium |
 
 ## Weiterarbeiten
 
