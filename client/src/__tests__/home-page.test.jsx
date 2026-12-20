@@ -1,7 +1,7 @@
 // __tests__/home-page.test.jsx — Tests for the board directory.
 
 import { describe, it, expect, beforeEach, vi } from 'vitest'
-import { render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router-dom'
 import HomePage from '../pages/HomePage.jsx'
@@ -140,12 +140,20 @@ describe('HomePage', () => {
     const trigger = await screen.findByRole('button', { name: 'Delete Project Alpha' })
 
     await user.click(trigger)
+    expect(screen.getByTestId('board-directory-content')).toHaveAttribute('inert')
     await user.keyboard('{Escape}')
     expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+    expect(trigger).toHaveFocus()
 
     await user.click(trigger)
+    document.body.setAttribute('tabindex', '-1')
+    document.body.focus()
+    fireEvent.keyDown(document, { key: 'Tab' })
+    expect(screen.getByRole('button', { name: 'Cancel' })).toHaveFocus()
+    document.body.removeAttribute('tabindex')
     await user.click(screen.getByTestId('delete-board-backdrop'))
     expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+    expect(trigger).toHaveFocus()
     expect(deleteBoard).not.toHaveBeenCalled()
   })
 

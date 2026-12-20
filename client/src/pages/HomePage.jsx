@@ -17,6 +17,7 @@ const HomePage = () => {
   const [isCreating, setIsCreating] = useState(false)
   const [boardToDelete, setBoardToDelete] = useState(null)
   const deleteTriggerRef = useRef(null)
+  const dialogRef = useRef(null)
   const cancelDeleteRef = useRef(null)
   const confirmDeleteRef = useRef(null)
   const dialogWasOpenRef = useRef(false)
@@ -40,12 +41,19 @@ const HomePage = () => {
       if (event.key === 'Escape') {
         event.preventDefault()
         setBoardToDelete(null)
-      } else if (event.key === 'Tab' && event.shiftKey && document.activeElement === cancelDeleteRef.current) {
-        event.preventDefault()
-        confirmDeleteRef.current?.focus()
-      } else if (event.key === 'Tab' && !event.shiftKey && document.activeElement === confirmDeleteRef.current) {
-        event.preventDefault()
-        cancelDeleteRef.current?.focus()
+      } else if (event.key === 'Tab') {
+        const focusIsOutsideDialog = !dialogRef.current?.contains(document.activeElement)
+        if (focusIsOutsideDialog) {
+          event.preventDefault()
+          const target = event.shiftKey ? confirmDeleteRef.current : cancelDeleteRef.current
+          target?.focus()
+        } else if (event.shiftKey && document.activeElement === cancelDeleteRef.current) {
+          event.preventDefault()
+          confirmDeleteRef.current?.focus()
+        } else if (!event.shiftKey && document.activeElement === confirmDeleteRef.current) {
+          event.preventDefault()
+          cancelDeleteRef.current?.focus()
+        }
       }
     }
 
@@ -95,7 +103,7 @@ const HomePage = () => {
         </div>
       </header>
 
-      <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+      <div data-testid="board-directory-content" inert={Boolean(boardToDelete)} className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
         <form onSubmit={handleCreate} className="mb-8 flex flex-col gap-3 rounded-card border border-surface-border bg-surface-raised p-4 sm:flex-row">
           <label htmlFor="new-board-name" className="sr-only">New board name</label>
           <input
@@ -184,6 +192,7 @@ const HomePage = () => {
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
         >
           <div
+            ref={dialogRef}
             role="alertdialog"
             aria-modal="true"
             aria-labelledby="delete-board-title"
