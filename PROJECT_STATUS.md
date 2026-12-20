@@ -1,7 +1,6 @@
 # fullstack-task-board — Projekt-Status (Session-Handoff)
 
-> **Stand: 2026-12-20.** Lint: Exit 0 ohne Warnungen. Build: Exit 0. Tests: 275/275 bestanden.
-> `main` enthält PR #35. Der lokale Mehr-Board-Commit `9fc84b2` ist noch nicht gemergt.
+> **Stand: 2026-12-20.** `main` enthält die gemergten PRs #35, #40 und #42. Issue #11 ist das letzte offene Produkt-Issue. Issue #43 erfasst diese Dokument-Synchronisierung.
 
 ## Was in DIESER Session dazugekommen ist
 
@@ -33,11 +32,11 @@ In chronologischer Reihenfolge (Issues 1 → 21):
 ```
 $ npm run test --workspace=client
  Test Files  20 passed (20)
-      Tests  214 passed (214)
+      Tests  216 passed (216)
 
 $ npm run test --workspace=server
-ℹ tests 61
-ℹ pass 61
+ℹ tests 63
+ℹ pass 63
 ℹ fail 0
 
 $ npm run lint --workspace=client
@@ -47,23 +46,21 @@ $ npm run build
 exit code: 0
 ```
 
-## Offene Aufgaben
+## GitHub-Issue-Status
 
 | Aufgabe | Status |
 |---------|--------|
-| Mehr-Board-Änderungen aus lokalem Commit `9fc84b2` prüfen und in einem eigenen Issue/PR einreichen | Lokal; noch nicht in `main` |
-| API-Netzwerkfehler vereinheitlichen; vor Umsetzung eigenes Issue und PR anlegen | Offen |
-| Doppelte API-Mocks in den Client-Tests zusammenführen; vor Umsetzung eigenes Issue und PR anlegen | Offen |
-| [Issue #11: Vercel-Deployment vorbereiten](https://github.com/ahmadkhalil2021/fullstack-task-board/issues/11) | Offen, im Backlog; letzter Projektschritt |
+| [Issue #23: StatusManager- und ActivityFeed-UI-Polish](https://github.com/ahmadkhalil2021/fullstack-task-board/issues/23) | Geschlossen |
+| [Issue #24: Design-Tokens und gemeinsame UI-Bausteine](https://github.com/ahmadkhalil2021/fullstack-task-board/issues/24) | Geschlossen |
+| Mehr-Board-Übersicht: [Issue #39](https://github.com/ahmadkhalil2021/fullstack-task-board/issues/39) | Erledigt — PR #40 gemergt |
+| Board-Löschdialog: [Issue #41](https://github.com/ahmadkhalil2021/fullstack-task-board/issues/41) | Erledigt — PR #42 gemergt |
+| [Issue #11: Vercel-Deployment vorbereiten](https://github.com/ahmadkhalil2021/fullstack-task-board/issues/11) | Offen — letzter Projektschritt |
 
-## Was als Nächstes ansteht (priorisiert)
+## Was als Nächstes ansteht
 
-| Prio | Task | Aufwand |
-|------|------|---------|
-| 1 | Mehr-Board-Commit prüfen; eigenen Issue und PR anlegen, danach Board-Erstellen, Öffnen und Löschen im Browser prüfen | Small |
-| 2 | API-Netzwerkfehler vereinheitlichen; Issue und PR vor Umsetzung anlegen | Small |
-| 3 | Doppelte API-Mocks zusammenführen; Issue und PR vor Umsetzung anlegen | Small |
-| 4 | Issue #11: Vercel-Deployment planen; vor Umsetzung einen eigenen PR anlegen. Als letzter Projektschritt. | Medium |
+| Issue | Task | Status |
+|-------|------|--------|
+| #11 | Vercel-Deployment vorbereiten und live testen | Offen — zuletzt erledigen |
 
 ## Weiterarbeiten
 
@@ -87,7 +84,7 @@ screen -S fullstack-task-board -X quit
 
 ### 2. Browser URLs
 
-- Home: `http://localhost:5173/` — erstellt automatisch ein Board und leitet weiter.
+- Home: `http://localhost:5173/` — zeigt die Board-Übersicht; dort lassen sich Boards erstellen, öffnen und löschen.
 - Direktes Board: `http://localhost:5173/board/<id>`.
 
 ### 3. Test-Commands
