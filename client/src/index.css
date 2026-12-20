@@ -5,15 +5,15 @@
 
 /* Design tokens — swap with `.dark` class for dark mode parity */
 :root {
-  --surface-subtle: 249 250 251;   /* gray-50   — page bg */
-  --surface-muted: 243 244 246;    /* gray-100  — columns, skeletons */
-  --surface-raised: 255 255 255;   /* white     — cards, inputs */
-  --surface-overlay: 255 255 255;  /* white     — modals */
+  --surface-subtle: 241 243 245;   /* soft gray — page bg */
+  --surface-muted: 233 236 239;    /* soft gray — columns, skeletons */
+  --surface-raised: 248 249 250;   /* near-white — cards, inputs */
+  --surface-overlay: 248 249 250;  /* near-white — modals */
   --surface-text: 17 24 39;        /* gray-900  — primary text */
   --surface-text-muted: 75 85 99;  /* gray-600  — secondary text */
   --surface-text-subtle: 107 114 128; /* gray-500 — tertiary text */
-  --surface-border: 229 231 235;   /* gray-200 — borders */
-  --surface-border-strong: 209 213 219; /* gray-300 — strong borders */
+  --surface-border: 218 222 226;   /* gray — borders */
+  --surface-border-strong: 198 204 210; /* gray — strong borders */
   --primary: 59 130 246;           /* blue-500  */
   --primary-hover: 37 99 235;      /* blue-600  */
   --primary-muted: 219 234 254;    /* blue-100  */
@@ -26,15 +26,15 @@
 }
 
 .dark {
-  --surface-subtle: 3 7 18;        /* gray-950  */
-  --surface-muted: 17 24 39;       /* gray-900  */
-  --surface-raised: 31 41 55;      /* gray-800  */
-  --surface-overlay: 55 65 81;     /* gray-700  */
+  --surface-subtle: 17 24 39;      /* gray-900  */
+  --surface-muted: 30 41 59;        /* slate-800 */
+  --surface-raised: 39 52 73;       /* blue-gray */
+  --surface-overlay: 51 65 85;      /* slate-700 */
   --surface-text: 243 244 246;     /* gray-100  */
   --surface-text-muted: 209 213 219; /* gray-300 */
   --surface-text-subtle: 156 163 175; /* gray-400 */
-  --surface-border: 55 65 81;      /* gray-700 */
-  --surface-border-strong: 75 85 99; /* gray-600 */
+  --surface-border: 71 85 105;     /* slate-600 */
+  --surface-border-strong: 100 116 139; /* slate-500 */
   --primary: 96 165 250;           /* blue-400  */
   --primary-hover: 59 130 246;     /* blue-500  */
   --primary-muted: 30 58 138;      /* blue-900  */
@@ -44,6 +44,14 @@
   --danger-text: 254 226 226;      /* red-100   — high-contrast text on muted bg */
   --danger-muted: 127 29 29;       /* red-900   */
   --danger-muted-strong: 153 27 27; /* red-800 */
+  --status-todo: 148 163 184;
+  --status-inprogress: 96 165 250;
+  --status-done: 52 211 153;
+  --status-wontdo: 251 113 133;
+  --status-blocked: 251 191 36;
+  --priority-low: 103 232 249;
+  --priority-medium: 251 191 36;
+  --priority-high: 251 113 133;
 }
 
 /* Completely hide scrollbar but keep scrolling functional */

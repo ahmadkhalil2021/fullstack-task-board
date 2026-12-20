@@ -101,6 +101,7 @@ cd server && npm run dev
 ## Workflow Rules
 - **Never close an issue before the user reviews it.** After completing work, move the issue to **In review** on the kanban board and wait for explicit user approval before closing.
 - The flow is: Backlog → Ready → In progress → **In review** → (user approves) → Done
+- After every implementation, run the project test suite with `npm test` and report the result before the user tests the change locally.
 
 ### Adding a new component
 1. Create in `client/src/components/`
