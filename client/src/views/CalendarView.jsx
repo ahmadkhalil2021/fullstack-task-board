@@ -6,7 +6,6 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   DndContext,
   DragOverlay,
-  KeyboardSensor,
   PointerSensor,
   useDraggable,
   useDroppable,
@@ -93,16 +92,19 @@ const TaskChip = ({ task, onOpen, onMove }) => {
     if (moving) {
       if (event.key === 'ArrowLeft') {
         event.preventDefault()
-        setPreviewKey((key) => addDays(key, -1))
+        setPreviewKey((key) => addDays(key === 'unscheduled' ? todayKey() : key, -1))
       } else if (event.key === 'ArrowRight') {
         event.preventDefault()
-        setPreviewKey((key) => addDays(key, 1))
+        setPreviewKey((key) => addDays(key === 'unscheduled' ? todayKey() : key, 1))
       } else if (event.key === 'Home') {
         event.preventDefault()
         setPreviewKey(todayKey())
+      } else if (event.key === 'Backspace') {
+        event.preventDefault()
+        setPreviewKey('unscheduled')
       } else if (event.key === 'Enter') {
         event.preventDefault()
-        onMove(task, previewKey)
+        onMove(task, previewKey === 'unscheduled' ? null : previewKey)
         setPreviewKey(null)
       } else if (event.key === 'Escape') {
         event.preventDefault()
@@ -129,11 +131,16 @@ const TaskChip = ({ task, onOpen, onMove }) => {
         onClick={() => onOpen(task)}
         onKeyDown={handleKeyDown}
         aria-keyshortcuts="m"
+        aria-describedby={`calendar-move-help-${task._id}`}
         className="flex min-w-0 flex-1 items-center gap-1 rounded px-1.5 py-0.5 text-left text-surface-text hover:bg-surface-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset"
       >
         <span aria-hidden="true">{task.icon}</span>
         <span className="truncate">{task.name}</span>
       </button>
+      <span id={`calendar-move-help-${task._id}`} className="sr-only">
+        Press M to move. Use the left and right arrows to choose a day, Backspace to clear the due date,
+        Enter to save, or Escape to cancel.
+      </span>
       <button
         type="button"
         {...listeners}
@@ -145,7 +152,7 @@ const TaskChip = ({ task, onOpen, onMove }) => {
       </button>
       {moving && (
         <span role="status" className="shrink-0 px-1 font-medium text-primary">
-          → {dayLabel(previewKey)}
+          {previewKey === 'unscheduled' ? '→ No due date' : `→ ${dayLabel(previewKey)}`}
         </span>
       )}
     </div>
@@ -270,8 +277,7 @@ const CalendarView = ({ onTaskClick }) => {
   const closeButtonRef = useRef(null)
 
   const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
-    useSensor(KeyboardSensor)
+    useSensor(PointerSensor, { activationConstraint: { distance: 5 } })
   )
 
   const filteredTasks = useMemo(
@@ -507,6 +513,9 @@ const CalendarView = ({ onTaskClick }) => {
         </div>
 
         <Tray tasks={unscheduled} onOpen={onTaskClick} onMove={moveTask} />
+        <p className="text-xs text-surface-text-subtle">
+          Unscheduled tasks are sorted by priority, then newest first, then task ID.
+        </p>
 
         <DragOverlay>
           {activeTask ? (

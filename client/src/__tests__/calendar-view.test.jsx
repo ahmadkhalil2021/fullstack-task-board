@@ -208,6 +208,7 @@ describe('CalendarView — unscheduled tray', () => {
     const tray = screen.getByRole('region', { name: 'Unscheduled tasks' })
     expect(within(tray).getByRole('heading', { name: 'Unscheduled · 1' })).toBeInTheDocument()
     expect(within(tray).getByText('Plan roadmap')).toBeInTheDocument()
+    expect(screen.getByText(/sorted by priority, then newest first, then task ID/i)).toBeInTheDocument()
   })
 
   it('sorts unscheduled tasks by priority then createdAt', () => {
@@ -253,6 +254,23 @@ describe('CalendarView — rescheduling', () => {
 
     await waitFor(() => {
       expect(api.updateTask).toHaveBeenCalledWith('ta', { dueDate: thisMonthKey(16) })
+    })
+  })
+
+  it('clears a task due date in keyboard move mode', async () => {
+    api.updateTask.mockImplementation((id, data) =>
+      Promise.resolve({ ...makeTask({ _id: id }), ...data })
+    )
+    renderCalendar()
+
+    const chip = screen.getByText('Design review').closest('button')
+    fireEvent.keyDown(chip, { key: 'm' })
+    fireEvent.keyDown(chip, { key: 'Backspace' })
+    expect(screen.getByText('→ No due date')).toBeInTheDocument()
+    fireEvent.keyDown(chip, { key: 'Enter' })
+
+    await waitFor(() => {
+      expect(api.updateTask).toHaveBeenCalledWith('ta', { dueDate: null })
     })
   })
 
