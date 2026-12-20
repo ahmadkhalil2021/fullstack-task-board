@@ -24,7 +24,7 @@ const TaskCard = ({ task, onClick }) => {
     transition,
   }
 
-  const handleClick = (e) => {
+  const handleClick = () => {
     if (!isDragging) onClick(task)
   }
 
