@@ -24,6 +24,9 @@ const request = async (path, options = {}) => {
 export const fetchBoard = (boardId) =>
   request(`/boards/${boardId}`).then((res) => res.data.board)
 
+export const fetchBoards = () =>
+  request('/boards').then((res) => res.data.boards)
+
 export const createBoard = (data) =>
   request('/boards', { method: 'POST', body: JSON.stringify(data) })
     .then((res) => res.data.board)
@@ -31,6 +34,9 @@ export const createBoard = (data) =>
 export const updateBoard = (boardId, data) =>
   request(`/boards/${boardId}`, { method: 'PUT', body: JSON.stringify(data) })
     .then((res) => res.data.board)
+
+export const deleteBoard = (boardId) =>
+  request(`/boards/${boardId}`, { method: 'DELETE' }).then((res) => res.data)
 
 /**
  * Update a task. `data` may contain any of:

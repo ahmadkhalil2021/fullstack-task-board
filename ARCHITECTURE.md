@@ -55,6 +55,7 @@
 
 | Method | Path | Description | Request Body | Response |
 |--------|------|-------------|-------------|----------|
+| GET | `/api/boards` | List board summaries with task counts | — | `{ boards }` |
 | GET | `/api/boards/:boardId` | Get board with tasks | — | `{ board }` |
 | POST | `/api/boards` | Create board with defaults | `{ name?, description? }` | `{ board }` |
 | PUT | `/api/boards/:boardId` | Update board metadata | `{ name?, description? }` | `{ board }` |
@@ -62,16 +63,16 @@
 | PUT | `/api/tasks/:taskId` | Update task | `{ name?, description?, icon?, status? }` | `{ task }` |
 | DELETE | `/api/tasks/:taskId` | Delete task from board | — | `{ message }` |
 
-### Default Board (created on POST /api/boards)
-- **name**: "My Task Board"
+### New Board (created on POST /api/boards)
+- **name**: supplied name or "My Task Board"
 - **description**: ""
-- **tasks**: 3 default tasks with statuses "In Progress", "Completed", "Won't do"
+- **tasks**: one default task for each configured status
 
 ## Component Tree
 
 ```
 App
-├── HomePage          (/)         → auto-creates board, redirects
+├── HomePage          (/)         → lists, creates, and deletes boards
 └── BoardPage         (/board/:id)
     ├── BoardHeader               → editable name + description
     ├── BoardColumns               → flex container

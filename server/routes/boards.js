@@ -45,6 +45,27 @@ const emitStatusChanges = async (boardId, oldStatuses, newStatuses) => {
   }
 }
 
+// GET /api/boards
+// Returns lightweight board summaries for the board switcher/home page.
+router.get('/', async (req, res, next) => {
+  try {
+    const boards = await Board.find()
+      .select('name description tasks updatedAt')
+      .sort({ updatedAt: -1 })
+      .lean()
+    res.json({
+      data: {
+        boards: boards.map(({ tasks, ...board }) => ({
+          ...board,
+          taskCount: tasks.length,
+        })),
+      },
+    })
+  } catch (err) {
+    next(err)
+  }
+})
+
 // GET /api/boards/:boardId
 // Returns the board with its tasks populated (full task objects, not just IDs)
 router.get('/:boardId', async (req, res, next) => {

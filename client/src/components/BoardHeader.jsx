@@ -3,6 +3,7 @@
 // Persists on blur via the store's optimistic updateBoard action.
 
 import { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { useBoardStore } from '../store/useBoardStore.js'
 import CommandBar from './CommandBar.jsx'
 import ThemeToggle from './ThemeToggle.jsx'
@@ -10,6 +11,7 @@ import StatusManager from './StatusManager.jsx'
 import ActivityFeed from './ActivityFeed.jsx'
 
 const BoardHeader = () => {
+  const navigate = useNavigate()
   const board = useBoardStore(s => s.board)
   const updateBoard = useBoardStore(s => s.updateBoard)
 
@@ -62,6 +64,13 @@ const BoardHeader = () => {
   return (
     <header className="flex flex-col gap-3 px-4 sm:px-6 py-4 border-b border-surface-border bg-surface-raised transition-colors duration-200 sm:grid sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] sm:items-center sm:gap-4">
       <div className="order-1 min-w-0 max-w-2xl">
+        <button
+          type="button"
+          onClick={() => navigate('/')}
+          className="mb-1 inline-flex rounded px-1 py-0.5 text-xs text-surface-text-muted hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        >
+          ← All boards
+        </button>
         <input
           type="text"
           value={draftName}
