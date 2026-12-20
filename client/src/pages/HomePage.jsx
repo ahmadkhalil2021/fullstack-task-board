@@ -1,5 +1,5 @@
 // HomePage.jsx — Board directory at "/".
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useBoardStore } from '../store/useBoardStore.js'
 import ThemeToggle from '../components/ThemeToggle.jsx'
@@ -15,10 +15,43 @@ const HomePage = () => {
   const [name, setName] = useState('')
   const [actionError, setActionError] = useState(null)
   const [isCreating, setIsCreating] = useState(false)
+  const [boardToDelete, setBoardToDelete] = useState(null)
+  const deleteTriggerRef = useRef(null)
+  const cancelDeleteRef = useRef(null)
+  const confirmDeleteRef = useRef(null)
+  const dialogWasOpenRef = useRef(false)
 
   useEffect(() => {
     fetchBoards()
   }, [fetchBoards])
+
+  useEffect(() => {
+    if (!boardToDelete) {
+      if (dialogWasOpenRef.current) {
+        dialogWasOpenRef.current = false
+        deleteTriggerRef.current?.focus()
+      }
+      return
+    }
+
+    dialogWasOpenRef.current = true
+    cancelDeleteRef.current?.focus()
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        setBoardToDelete(null)
+      } else if (event.key === 'Tab' && event.shiftKey && document.activeElement === cancelDeleteRef.current) {
+        event.preventDefault()
+        confirmDeleteRef.current?.focus()
+      } else if (event.key === 'Tab' && !event.shiftKey && document.activeElement === confirmDeleteRef.current) {
+        event.preventDefault()
+        cancelDeleteRef.current?.focus()
+      }
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [boardToDelete])
 
   const handleCreate = async (event) => {
     event.preventDefault()
@@ -37,8 +70,11 @@ const HomePage = () => {
     }
   }
 
-  const handleDelete = async (board) => {
-    if (!window.confirm(`Delete “${board.name}” and all its tasks?`)) return
+  const handleConfirmDelete = async () => {
+    if (!boardToDelete) return
+    const board = boardToDelete
+    deleteTriggerRef.current = null
+    setBoardToDelete(null)
     setActionError(null)
     try {
       await deleteBoard(board._id)
@@ -87,7 +123,7 @@ const HomePage = () => {
 
         {isLoading ? (
           <p role="status" className="py-12 text-center text-surface-text-muted">Loading boards…</p>
-        ) : error ? (
+        ) : error && boards.length === 0 ? (
           <div className="rounded-card border border-danger-muted-strong bg-danger-muted px-6 py-10 text-center">
             <p role="alert" className="text-danger-text">{error}</p>
             <button
@@ -123,7 +159,10 @@ const HomePage = () => {
                 <div className="mt-4 flex justify-end border-t border-surface-border pt-3">
                   <button
                     type="button"
-                    onClick={() => handleDelete(board)}
+                    onClick={(event) => {
+                      deleteTriggerRef.current = event.currentTarget
+                      setBoardToDelete(board)
+                    }}
                     aria-label={`Delete ${board.name}`}
                     className="rounded px-2 py-1 text-sm text-surface-text-subtle hover:bg-danger-muted hover:text-danger focus:outline-none focus-visible:ring-2 focus-visible:ring-danger"
                   >
@@ -135,6 +174,49 @@ const HomePage = () => {
           </section>
         )}
       </div>
+
+      {boardToDelete && (
+        <div
+          data-testid="delete-board-backdrop"
+          onClick={(event) => {
+            if (event.target === event.currentTarget) setBoardToDelete(null)
+          }}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
+        >
+          <div
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="delete-board-title"
+            aria-describedby="delete-board-description"
+            className="w-full max-w-md rounded-card border border-surface-border bg-surface-raised p-6 shadow-card-hover"
+          >
+            <h2 id="delete-board-title" className="text-lg font-semibold text-surface-text">
+              Delete {boardToDelete.name}?
+            </h2>
+            <p id="delete-board-description" className="mt-2 text-sm text-surface-text-muted">
+              This also deletes all tasks and activity history on this board. This action cannot be undone.
+            </p>
+            <div className="mt-6 flex justify-end gap-3">
+              <button
+                ref={cancelDeleteRef}
+                type="button"
+                onClick={() => setBoardToDelete(null)}
+                className="rounded-lg border border-surface-border-strong px-4 py-2 text-sm font-medium text-surface-text hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              >
+                Cancel
+              </button>
+              <button
+                ref={confirmDeleteRef}
+                type="button"
+                onClick={handleConfirmDelete}
+                className="rounded-lg bg-danger px-4 py-2 text-sm font-medium text-white hover:bg-danger-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger focus-visible:ring-offset-2"
+              >
+                Delete board
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </main>
   )
 }
