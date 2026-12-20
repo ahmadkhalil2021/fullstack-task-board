@@ -79,7 +79,7 @@ const HomePage = () => {
           </button>
         </form>
 
-        {(error || actionError) && (
+        {(actionError || (error && boards.length > 0)) && (
           <p role="alert" className="mb-6 rounded border border-danger-muted-strong bg-danger-muted px-4 py-3 text-danger-text">
             {actionError || error}
           </p>
@@ -87,6 +87,17 @@ const HomePage = () => {
 
         {isLoading ? (
           <p role="status" className="py-12 text-center text-surface-text-muted">Loading boards…</p>
+        ) : error ? (
+          <div className="rounded-card border border-danger-muted-strong bg-danger-muted px-6 py-10 text-center">
+            <p role="alert" className="text-danger-text">{error}</p>
+            <button
+              type="button"
+              onClick={fetchBoards}
+              className="mt-4 rounded-lg bg-primary px-4 py-2 font-medium text-white hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+            >
+              Try again
+            </button>
+          </div>
         ) : boards.length === 0 ? (
           <div className="rounded-card border border-dashed border-surface-border-strong bg-surface-raised px-6 py-16 text-center">
             <h2 className="text-lg font-semibold">No boards yet</h2>

@@ -49,16 +49,20 @@ const emitStatusChanges = async (boardId, oldStatuses, newStatuses) => {
 // Returns lightweight board summaries for the board switcher/home page.
 router.get('/', async (req, res, next) => {
   try {
-    const boards = await Board.find()
-      .select('name description tasks updatedAt')
-      .sort({ updatedAt: -1 })
-      .lean()
+    const boards = await Board.aggregate([
+      {
+        $project: {
+          name: 1,
+          description: 1,
+          updatedAt: 1,
+          taskCount: { $size: { $ifNull: ['$tasks', []] } },
+        },
+      },
+      { $sort: { updatedAt: -1 } },
+    ])
     res.json({
       data: {
-        boards: boards.map(({ tasks, ...board }) => ({
-          ...board,
-          taskCount: tasks.length,
-        })),
+        boards,
       },
     })
   } catch (err) {

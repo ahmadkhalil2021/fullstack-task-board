@@ -62,6 +62,24 @@ describe('HomePage', () => {
     expect(screen.getByText('3 tasks')).toBeInTheDocument()
   })
 
+  it('shows a retry state instead of the empty state when loading fails', async () => {
+    const user = userEvent.setup()
+    const { fetchBoards } = await import('../lib/api.js')
+    fetchBoards
+      .mockRejectedValueOnce(new Error('Could not load boards'))
+      .mockResolvedValueOnce([
+        { _id: 'board-1', name: 'Project Alpha', description: '', taskCount: 1 },
+      ])
+    renderHome()
+
+    expect(await screen.findByText('Could not load boards')).toBeInTheDocument()
+    expect(screen.queryByText('No boards yet')).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Try again' }))
+
+    expect(await screen.findByRole('heading', { name: 'Project Alpha' })).toBeInTheDocument()
+    expect(fetchBoards).toHaveBeenCalledTimes(2)
+  })
+
   it('creates a board and opens it', async () => {
     const user = userEvent.setup()
     const { fetchBoards, createBoard } = await import('../lib/api.js')

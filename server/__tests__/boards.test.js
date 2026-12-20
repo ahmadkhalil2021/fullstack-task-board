@@ -51,6 +51,27 @@ test('GET /api/boards returns lightweight board summaries', async () => {
   assert.deepEqual(res.body.data.boards.map((board) => board.name).sort(), ['First board', 'Second board'])
 })
 
+test('GET /api/boards keeps task counts current without returning task references', async () => {
+  const createBoard = await request(app).post('/api/boards').send({ name: 'Count board' })
+  const boardId = createBoard.body.data.board._id
+  const createTask = await request(app).post('/api/tasks').send({
+    parentBoardId: boardId,
+    name: 'Extra task',
+    status: 'Backlog',
+  })
+
+  const afterCreate = await request(app).get('/api/boards')
+  const summaryAfterCreate = afterCreate.body.data.boards.find((board) => board._id === boardId)
+  assert.equal(summaryAfterCreate.taskCount, 6)
+  assert.equal(summaryAfterCreate.tasks, undefined)
+
+  await request(app).delete(`/api/tasks/${createTask.body.data.task._id}`)
+  const afterDelete = await request(app).get('/api/boards')
+  const summaryAfterDelete = afterDelete.body.data.boards.find((board) => board._id === boardId)
+  assert.equal(summaryAfterDelete.taskCount, 5)
+  assert.equal(summaryAfterDelete.tasks, undefined)
+})
+
 test('GET /api/boards/:boardId returns 404 for missing board', async () => {
   const fakeId = '64b2f1a000000000000000aa'
   const res = await request(app).get(`/api/boards/${fakeId}`)
