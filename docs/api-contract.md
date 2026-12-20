@@ -35,6 +35,28 @@
 
 ## Boards
 
+### `GET /api/boards`
+List all boards for the board directory. Each result includes `name`, `description`, `updatedAt`, and `taskCount` without loading task documents.
+
+**Response 200**
+```json
+{
+  "data": {
+    "boards": [
+      {
+        "_id": "64b2f1a...",
+        "name": "My Task Board",
+        "description": "",
+        "updatedAt": "2026-08-04T...",
+        "taskCount": 5
+      }
+    ]
+  }
+}
+```
+
+---
+
 ### `GET /api/boards/:boardId`
 Retrieve a board with its tasks populated.
 
@@ -89,7 +111,7 @@ Retrieve a board with its tasks populated.
 ---
 
 ### `POST /api/boards`
-Create a new board with 3 default tasks.
+Create a new board with one default task per configured status.
 
 **Request Body**
 ```json

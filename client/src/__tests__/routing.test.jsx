@@ -10,11 +10,13 @@ import TaskDetailPage from '../pages/TaskDetailPage.jsx'
 import NotFoundPage from '../pages/NotFoundPage.jsx'
 import { useBoardStore } from '../store/useBoardStore.js'
 
-// Mock the api module so HomePage's createBoard doesn't hit the real network
+// Mock the api module so board routes don't hit the real network.
 vi.mock('../lib/api.js', () => ({
   fetchBoard: vi.fn(),
+  fetchBoards: vi.fn(),
   createBoard: vi.fn(),
   updateBoard: vi.fn(),
+  deleteBoard: vi.fn(),
   updateTask: vi.fn(),
   updateTaskOrder: vi.fn(),
   deleteTask: vi.fn(),
@@ -49,17 +51,11 @@ const renderAt = (path) => {
 }
 
 describe('routing', () => {
-  it('renders HomePage at / and redirects to the new board', async () => {
-    const { createBoard } = await import('../lib/api.js')
-    createBoard.mockResolvedValue({
-      _id: 'board-new',
-      name: 'New Board',
-      description: '',
-      statuses: ['In Progress', 'Completed', "Won't do"],
-      tasks: [],
-    })
+  it('renders the board directory at /', async () => {
+    const { fetchBoards } = await import('../lib/api.js')
+    fetchBoards.mockResolvedValue([])
     renderAt('/')
-    expect(await screen.findByDisplayValue('New Board')).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Your boards' })).toBeInTheDocument()
   })
 
   it('renders BoardPage at /board/:boardId when board is loaded', () => {

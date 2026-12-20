@@ -52,6 +52,9 @@ const taskUpdateSeq = new Map()
 
 export const useBoardStore = create((set, get) => ({
   board: null,
+  boards: [],
+  boardsLoading: false,
+  boardsError: null,
   isLoading: false,
   error: null,
   activity: [],
@@ -73,6 +76,16 @@ export const useBoardStore = create((set, get) => ({
       set({ board, isLoading: false })
     } catch (err) {
       set({ error: err.message, isLoading: false })
+    }
+  },
+
+  fetchBoards: async () => {
+    set({ boardsLoading: true, boardsError: null })
+    try {
+      const boards = await api.fetchBoards()
+      set({ boards, boardsLoading: false })
+    } catch (err) {
+      set({ boardsError: err.message, boardsLoading: false })
     }
   },
 
@@ -116,10 +129,31 @@ export const useBoardStore = create((set, get) => ({
   clearActivityError: () => set({ activityError: null }),
 
   // Create a new board and return its ID.
-  createBoard: async () => {
-    const board = await api.createBoard({})
-    set({ board })
+  createBoard: async (data = {}) => {
+    const board = await api.createBoard(data)
+    set((state) => ({
+      board,
+      boards: [
+        { _id: board._id, name: board.name, description: board.description, taskCount: board.tasks.length, updatedAt: board.updatedAt },
+        ...state.boards.filter((item) => item._id !== board._id),
+      ],
+    }))
     return board._id
+  },
+
+  deleteBoard: async (boardId) => {
+    const previousBoards = get().boards
+    const previousBoard = get().board
+    set({
+      boards: previousBoards.filter((board) => board._id !== boardId),
+      board: previousBoard?._id === boardId ? null : previousBoard,
+    })
+    try {
+      await api.deleteBoard(boardId)
+    } catch (err) {
+      set({ boards: previousBoards, board: previousBoard, boardsError: err.message })
+      throw err
+    }
   },
 
   // Optimistic update for a task. Updates the store immediately,
